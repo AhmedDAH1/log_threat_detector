@@ -61,6 +61,31 @@ I'm a Software Engineering student specializing in cybersecurity, working toward
 
 Try the [live demo](https://log-threat-detector.onrender.com), or run it locally with Docker (see Installation below).
 
+The dashboard is built for live demonstrations:
+
+- **Attack simulator.** Five scenarios (SSH password attack, port scan, web vulnerability
+  scanner, HTTP flood, full attack chain) write realistic log lines one at a time. After
+  every line the real parsers and detectors run, exactly as `--watch` does, so every alert
+  on screen comes from the detection code. Attackers use the documentation address ranges
+  (RFC 5737), never real hosts. **Run full demo** plays all five in about 40 seconds.
+- **Live log stream.** Every line going through the pipeline; the lines that triggered an
+  alert are highlighted.
+- **Alert detail.** Click an alert for its evidence lines, the alerts it was correlated
+  from, its MITRE ATT&CK techniques, the line-to-alert time and the requirement it covers.
+- **Attack chain.** Each attacker IP with a risk score and the ATT&CK tactics it reached.
+  The full-attack-chain scenario escalates one IP from reconnaissance to a CRITICAL
+  full compromise attempt as it happens.
+- **Log upload.** Drop an SSH, Apache or UFW log on the page to analyse it.
+- **Requirements tab.** Each functional requirement turns green when the demo shows it;
+  each non-functional requirement shows its measured value (detection latency,
+  throughput, unit tests passing, escaping of attacker-written text). Edit
+  `dashboard/catalog.py` to match the requirement IDs in your own report.
+- **Works offline.** No charting libraries or CDNs are needed; if Socket.IO can't load,
+  the page polls instead.
+
+Set `DASHBOARD_CONTROLS=off` on a public deployment to hide the simulator, upload and
+reset buttons.
+
 ---
 
 ## Features
@@ -282,7 +307,11 @@ log_threat_detector/
 │   ├── correlation.py         # Multi-vector attack correlation engine
 │   ├── watch_mode.py          # Real-time log tailing engine
 │   └── threat_intel.py        # AbuseIPDB threat intelligence integration
-├── dashboard/                 # Flask + SocketIO web dashboard
+├── dashboard/
+│   ├── server.py              # Flask + SocketIO dashboard and its JSON API
+│   ├── simulator.py           # Attack scenarios fed through the real detectors
+│   ├── catalog.py             # MITRE ATT&CK mapping and FR/NFR requirement list
+│   └── templates/index.html   # The single-page dashboard (no external libraries)
 ├── output/
 │   ├── alert_output.py        # Colored terminal output with severity filter
 │   ├── json_report.py         # JSON report generator
@@ -290,7 +319,7 @@ log_threat_detector/
 │   ├── soar_forwarder.py      # Signed webhooks to SOAR-Lite
 │   └── db.py                  # SQLite alert persistence and history
 ├── logs/                      # Sample log files
-├── tests/                     # Unit tests (30 tests)
+├── tests/                     # Unit tests (53 tests)
 └── requirements.txt
 ```
 
@@ -349,7 +378,7 @@ This project maps directly to core SOC analyst and detection engineering compete
 | Real-time data streaming | Flask + SocketIO dashboard with WebSocket alert push |
 | Database persistence | SQLite with deduplication keys |
 | Integration | `output/soar_forwarder.py` — signed webhooks to SOAR-Lite |
-| CI/CD | GitHub Actions running 30 unit tests on every push |
+| CI/CD | GitHub Actions running 53 unit tests on every push |
 | Reporting | JSON output for downstream tooling |
 
 ---
@@ -390,7 +419,7 @@ CONFIG = {
 - **Containerization**: Docker + docker-compose
 - **Deployment**: Render (Docker runtime, free tier)
 - **External API**: AbuseIPDB for live threat intelligence
-- **CI**: GitHub Actions — 30 tests run automatically on every push
+- **CI**: GitHub Actions — 53 tests run automatically on every push
 - **Architecture**: Modular — parsers, detectors, and output fully decoupled
 
 ---
@@ -399,7 +428,8 @@ CONFIG = {
 
 ```bash
 make run      # run all detections on default log files
-make test     # run all 30 unit tests
+make demo     # sample alerts + dashboard with the attack simulator
+make test     # run all 53 unit tests
 make watch    # start live monitoring on ssh log
 make clean    # remove cache and generated reports
 ```
