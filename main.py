@@ -44,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  python3 main.py --watch logs/ssh.log\n"
             "  python3 main.py --all --forward http://localhost:8000\n"
             "  python3 main.py --demo\n"
+            "  python3 main.py --dashboard\n"
             "  python3 main.py --history\n"
         )
     )
@@ -73,7 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
     watch_group.add_argument(
         "--dashboard",
         action="store_true",
-        help="Launch web dashboard at http://localhost:5000"
+        help="Launch web dashboard at http://localhost:5000\n(on its own: starts empty, ready for log uploads)"
     )
 
     watch_group.add_argument(
@@ -176,6 +177,18 @@ def run(args: argparse.Namespace) -> None:
             start_dashboard()
             enable_dashboard()
         watch(args.watch, forwarder=forwarder, min_severity=args.severity)
+        return
+
+    # --dashboard on its own: start empty, ready for log uploads and the simulator
+    if args.dashboard and not (args.demo or args.all or args.ssh or args.apache or args.syslog):
+        import threading
+        from dashboard.server import start_dashboard
+        start_dashboard()
+        print("\n✅ Empty dashboard running — upload a log file or run a scenario. Press Ctrl+C to stop.")
+        try:
+            threading.Event().wait()
+        except KeyboardInterrupt:
+            print("\n  Dashboard stopped.")
         return
 
     all_alerts = []

@@ -3,6 +3,12 @@
 All notable changes to Log Threat Detector. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.1] - 2026-12-04
+
+### Added
+- `python3 main.py --dashboard` (or `make dashboard`) on its own starts an
+  empty dashboard, ready for log uploads and the attack simulator.
+
 ## [1.4.0] - 2026-12-04
 
 ### Added

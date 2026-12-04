@@ -1,10 +1,13 @@
-.PHONY: run demo test watch clean
+.PHONY: run demo dashboard test watch clean
 
 run:
 	python3 main.py --all
 
 demo:
 	python3 main.py --demo
+
+dashboard:
+	python3 main.py --dashboard
 
 test:
 	python3 -m unittest discover tests -v

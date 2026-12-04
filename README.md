@@ -195,6 +195,9 @@ python3 main.py --watch logs/ssh.log
 # Run the full demo with dashboard (used by the live demo deployment)
 python3 main.py --demo
 
+# Start an empty dashboard, then upload log files or run attack scenarios in the browser
+python3 main.py --dashboard
+
 # View alert history from the database
 python3 main.py --history
 
@@ -428,7 +431,8 @@ CONFIG = {
 
 ```bash
 make run      # run all detections on default log files
-make demo     # sample alerts + dashboard with the attack simulator
+make demo       # sample alerts + dashboard with the attack simulator
+make dashboard  # empty dashboard: upload your own logs
 make test     # run all 53 unit tests
 make watch    # start live monitoring on ssh log
 make clean    # remove cache and generated reports
