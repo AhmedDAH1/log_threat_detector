@@ -33,6 +33,9 @@ CORRELATION_RULES = [
 ]
 
 
+CORRELATED_TYPES = {rule["attack_type"] for rule in CORRELATION_RULES}
+
+
 def correlate_alerts(alerts: list[Alert]) -> list[Alert]:
     """
     Groups alerts by source IP and checks for multi-vector attack patterns.
@@ -54,7 +57,9 @@ def correlate_alerts(alerts: list[Alert]) -> list[Alert]:
 
         alert_types = {a.alert_type for a in ip_alerts}
 
-        for rule in CORRELATION_RULES:
+        # Most specific rule first: an IP that triggered all three vectors is
+        # a FULL_COMPROMISE_ATTEMPT, not the first two-vector rule in the list.
+        for rule in sorted(CORRELATION_RULES, key=lambda r: len(r["required"]), reverse=True):
             if not rule["required"].issubset(alert_types):
                 continue
 

@@ -3,6 +3,33 @@
 All notable changes to Log Threat Detector. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-04
+
+### Added
+- **Rebuilt dashboard for live demos:** attack simulator with five scenarios that
+  run the real parsers and detectors line by line; live log stream with the
+  triggering lines highlighted; alert detail panel with evidence, MITRE ATT&CK
+  techniques and line-to-alert time; attacker table with risk score and attack
+  chain; activity and severity charts; log file upload; detection rules read
+  from `config.py`; presentation mode.
+- **Requirements tab:** functional requirements turn green as the demo shows
+  them; non-functional requirements show measured values (latency, throughput,
+  unit tests run from the page, escaping of attacker-written text).
+- The dashboard correlates alerts as they arrive, so `--watch` and the
+  simulator escalate multi-vector attacks to CRITICAL live.
+- `DASHBOARD_CONTROLS=off` hides the buttons that change state on public deployments.
+- `make demo`. 17 new tests (dashboard, simulator, correlation).
+
+### Fixed
+- The correlation engine checked its rules in list order, so an IP that
+  triggered brute force, a port scan and an attack tool was reported as
+  `COORDINATED_ATTACK`; `FULL_COMPROMISE_ATTEMPT` could never fire. The most
+  specific rule now wins.
+
+### Changed
+- The dashboard no longer needs internet: charts are drawn without libraries,
+  and the page falls back to polling when the Socket.IO script can't load.
+
 ## [1.3.0] - 2026-11-08
 
 ### Added

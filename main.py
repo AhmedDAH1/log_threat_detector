@@ -132,6 +132,31 @@ def make_forwarder(url):
         sys.exit(f"--forward: {e}")
 
 
+def measure_sample_logs(args, note_batch) -> None:
+    """
+    Time parsing + detection for each demo log (without printing or threat-intel
+    lookups, which depend on the network) and give the dashboard the lines and
+    speed, so it can show them and check the throughput requirement.
+    """
+    import time
+    jobs = [
+        ("ssh", args.ssh, parse_ssh_log, [detect_brute_force]),
+        ("apache", args.apache, parse_apache_log, [detect_suspicious_user_agents, detect_anomalies]),
+        ("syslog", args.syslog, parse_syslog, [detect_port_scan]),
+    ]
+    for source, path, parse, detectors in jobs:
+        if not path or not os.path.exists(path):
+            continue
+        started = time.perf_counter()
+        entries = parse(path)
+        for detect in detectors:
+            detect(entries)
+        seconds = time.perf_counter() - started
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = [line.rstrip("\n") for line in f if line.strip()]
+        note_batch(source, len(lines), seconds, lines)
+
+
 def run(args: argparse.Namespace) -> None:
 
     forwarder = make_forwarder(args.forward) if args.forward else None
@@ -250,12 +275,12 @@ def run(args: argparse.Namespace) -> None:
         sent = forwarder.send_all(to_send)
         print(f"  {sent}/{len(to_send)} accepted\n")
 
-    # If --demo, keep the dashboard alive after the scan completes
     # If --demo, push alerts to the dashboard and keep it alive
     if args.demo:
-        from dashboard.server import start_dashboard, push_alert
+        from dashboard.server import start_dashboard, push_alert, note_batch
+        measure_sample_logs(args, note_batch)
         for alert in all_alerts:
-            push_alert(alert)
+            push_alert(alert, origin="sample")
         print(f"\n✅ Demo data loaded ({len(all_alerts)} alerts). Dashboard running — press Ctrl+C to stop.")
         start_dashboard()
         # Block forever so the container doesn't exit
