@@ -3,6 +3,13 @@
 All notable changes to Log Threat Detector. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.2] - 2026-12-17
+
+### Changed
+- Requirements tab: the functional requirements list shows only the ones
+  proven on screen, by default. The "Shown only" button switches to the full
+  list of 15.
+
 ## [1.4.1] - 2026-12-04
 
 ### Added

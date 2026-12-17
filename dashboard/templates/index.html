@@ -365,7 +365,7 @@
       </div>
       <div class="grid g-2w">
         <div class="panel">
-          <div class="panel-hdr"><span class="panel-title">Functional requirements</span></div>
+          <div class="panel-hdr"><span class="panel-title">Functional requirements</span><button class="chip on" id="fr-only" title="Hide requirements not yet shown on screen">Shown only</button></div>
           <table><thead><tr><th>ID</th><th>Requirement · how to show it</th><th>Status</th></tr></thead><tbody id="fr-table"></tbody></table>
         </div>
         <div>
@@ -414,7 +414,7 @@
   const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-  const st = { epoch: 0, lastAlert: 0, lastLine: 0, alerts: [], minSev: "LOW", ip: "",
+  const st = { frShownOnly: true, epoch: 0, lastAlert: 0, lastLine: 0, alerts: [], minSev: "LOW", ip: "",
                filterUsed: false, loaded: false, controls: true, prevDone: new Set(), lineNodes: new Map() };
 
   // ── Updates: Socket.IO when available, polling always as a safety net ──
@@ -777,7 +777,12 @@
     $("req-pill").textContent = `${shown}/${fr.length}`;
     ring("ring-fr", shown / fr.length, "var(--ok)");
     ring("ring-nfr", met / nfr.length, "var(--accent)");
-    $("fr-table").innerHTML = fr.map(r => {
+    const rows = st.frShownOnly ? fr.filter(r => r.status === "done") : fr;
+    $("fr-only").classList.toggle("on", st.frShownOnly);
+    $("fr-only").textContent = st.frShownOnly ? `Shown only · ${rows.length}` : "Show all";
+    $("fr-table").innerHTML = !rows.length
+      ? `<tr><td colspan="3" class="req-how" style="text-align:center;padding:22px">Run an attack scenario: each requirement appears here as soon as it is proven.</td></tr>`
+      : rows.map(r => {
       const fresh = r.status === "done" && !st.prevDone.has(r.id) && !initial;
       return `<tr class="${fresh ? "just-done" : ""}"><td class="req-id">${esc(r.id)}</td>
         <td>${esc(r.text)}<div class="req-how">${r.status === "cli" ? `<code>${esc(r.how)}</code>` : esc(r.how)}</div></td>
@@ -788,6 +793,7 @@
       <td><b>${esc(r.category)}:</b> ${esc(r.text)}<div class="req-how">Target: ${esc(r.target)} · Measured: <span class="mono">${esc(r.measured)}</span></div></td>
       <td><span class="status st-${esc(r.status)}">${LABEL[r.status]}</span></td></tr>`).join("");
   }
+  $("fr-only").onclick = () => { st.frShownOnly = !st.frShownOnly; refresh(); };
   $("tests-btn").onclick = () => post("/api/run-tests").then(refresh).catch(e => alert(e.message));
 
   // ── Tabs, theme, presentation mode ──
