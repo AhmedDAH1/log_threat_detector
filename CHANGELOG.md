@@ -10,6 +10,9 @@ All notable changes to Log Threat Detector. The format follows
   proven on screen, by default. The "Shown only" button switches to the full
   list of 15.
 
+### Removed
+- The "Suggested demo order" box on the Requirements tab.
+
 ## [1.4.1] - 2026-12-04
 
 ### Added

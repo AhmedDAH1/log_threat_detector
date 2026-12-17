@@ -373,18 +373,6 @@
             <div class="panel-hdr"><span class="panel-title">Non-functional requirements</span></div>
             <table><thead><tr><th>ID</th><th>Requirement · target · measured</th><th>Status</th></tr></thead><tbody id="nfr-table"></tbody></table>
           </div>
-          <div class="panel">
-            <div class="panel-hdr"><span class="panel-title">Suggested demo order (≈ 5 minutes)</span></div>
-            <ol class="script">
-              <li><b>Start:</b> <code>docker compose up</code> or <code>python3 main.py --demo</code>. Sample logs load: FR-01–FR-06, FR-13.</li>
-              <li><b>SSH password attack.</b> Point at the highlighted log lines, then open the alert: FR-02, FR-10, NFR-01. The HTML username appears as plain text: NFR-05.</li>
-              <li><b>Port scan</b> and <b>Web vulnerability scanner</b>: FR-03, FR-04.</li>
-              <li><b>HTTP flood</b>: FR-05.</li>
-              <li><b>Full attack chain</b>: one IP escalates to CRITICAL on screen. Open it to show the merged evidence: FR-06.</li>
-              <li>Click <b>High+</b> above the alerts: FR-08. Drop <code>logs/apache.log</code> on the upload area: NFR-02.</li>
-              <li>Come back to this tab, click <b>Re-run unit tests</b>: NFR-04. Show <code>--history</code> and <code>--report</code> in a terminal: FR-09, FR-12.</li>
-            </ol>
-          </div>
         </div>
       </div>
     </section>
